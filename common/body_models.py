@@ -1,3 +1,4 @@
+import os
 import json
 
 import numpy as np
@@ -9,9 +10,14 @@ from common.mesh import Mesh
 
 class MANODecimator:
     def __init__(self):
-        data = np.load(
-            "./data/arctic_data/data/meta/mano_decimator_195.npy", allow_pickle=True
-        ).item()
+        # ARCTIC-only hand-mesh decimation matrices; downsample() is unused on the
+        # EPIC path (process_epic ignores the models dict). Tolerate the file being
+        # absent so EPIC-only setups don't require the ARCTIC dataset.
+        path = "./data/arctic_data/data/meta/mano_decimator_195.npy"
+        if not os.path.exists(path):
+            self.data = None
+            return
+        data = np.load(path, allow_pickle=True).item()
         mydata = {}
         for key, val in data.items():
             # only consider decimation matrix so far

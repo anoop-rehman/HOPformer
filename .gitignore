@@ -6,6 +6,8 @@ __pycache__
 /logs
 /outputs
 /unpack
+/release_models
+/pretrained_models
 isambard_scripts/*
 
 # Internal dataset-prep tooling (operates on the unreleased pkl; not shipped with the code release)

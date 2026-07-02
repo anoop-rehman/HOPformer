@@ -33,12 +33,17 @@ def main():
     out_list = []
     out_dir = op.join(args.load_ckpt.split("checkpoints")[0], "eval_epic")
 
+    # Optional cap on #batches (memory-bounded subset eval); set EPIC_LIMIT=<n_batches>.
+    import os as _os
+    _limit = int(_os.environ.get("EPIC_LIMIT", "0"))
     with torch.no_grad():
         for idx, batch in tqdm(enumerate(val_loader), total=len(val_loader)):
+            if _limit and idx >= _limit:
+                break
             batch = thing.thing2dev(batch, device)
             inputs, targets, meta_info = batch
             out_dict = wrapper.forward(inputs, targets, meta_info, 'extract')
-            out_dict = xdict(out_dict)
+            out_dict = xdict(out_dict).to("cpu")  # move off GPU to bound memory
             out_list.append(out_dict)
         out = interface.std_interface_multi_video(out_list)
         interface.save_results(out, out_dir)

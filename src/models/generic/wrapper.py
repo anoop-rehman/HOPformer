@@ -1,3 +1,4 @@
+import os
 import numpy as np
 import torch
 
@@ -31,9 +32,14 @@ class GenericWrapper(AbstractPL):
         self.add_module("mano_r", self.mano_r)
         self.add_module("mano_l", self.mano_l)
         self.renderer = Renderer(img_res=args.img_res)
-        self.object_sampler = np.load(
-            "./data/arctic_data/data/meta/downsamplers.npy", allow_pickle=True
-        ).item()
+        # ARCTIC-only object mesh downsampler; unused on the EPIC path (process_epic
+        # ignores the models dict). Fall back to None when the ARCTIC meta file is
+        # absent so EPIC-only setups don't require the ARCTIC dataset.
+        _obj_sampler_path = "./data/arctic_data/data/meta/downsamplers.npy"
+        if os.path.exists(_obj_sampler_path):
+            self.object_sampler = np.load(_obj_sampler_path, allow_pickle=True).item()
+        else:
+            self.object_sampler = None
 
     def set_flags(self, mode):
         self.model.mode = mode
